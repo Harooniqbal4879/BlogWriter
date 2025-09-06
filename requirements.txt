@@ -1,0 +1,66 @@
+# Add your project dependencies below
+# Example:
+# flask==3.0.0
+# requests==2.31.0
+# Core AI and Orchestration
+openai>=1.3.0,<2.0.0
+langgraph>=0.0.40,<1.0.0
+langchain>=0.1.0,<1.0.0
+langchain-core>=0.1.0,<1.0.0
+langchain-community>=0.0.20,<1.0.0
+
+# Web Interface
+streamlit>=1.28.0,<2.0.0
+streamlit-chat>=0.1.1,<1.0.0
+
+# API Integration
+requests>=2.31.0,<3.0.0
+httpx>=0.24.0,<1.0.0
+
+# Research and Web Scraping
+google-search-results>=2.4.2,<3.0.0
+beautifulsoup4>=4.12.0,<5.0.0
+serpapi>=0.1.5,<1.0.0
+lxml>=4.9.0,<5.0.0
+
+# Data Processing
+pandas>=2.0.0,<3.0.0
+numpy>=1.24.0,<2.0.0
+pydantic>=2.0.0,<3.0.0
+
+# Environment Management
+python-dotenv>=1.0.0,<2.0.0
+
+# Image Processing
+Pillow>=10.0.0,<11.0.0
+
+# Utilities
+typing-extensions>=4.5.0,<5.0.0
+dataclasses-json>=0.5.0,<1.0.0
+python-dateutil>=2.8.0,<3.0.0
+aiohttp>=3.8.0,<4.0.0
+tenacity>=8.2.0,<9.0.0
+
+# JSON and YAML processing
+PyYAML>=6.0.0,<7.0.0
+jsonschema>=4.17.0,<5.0.0
+
+# Optional: Enhanced Features
+# PyPDF2>=3.0.0,<4.0.0  # For PDF processing
+# python-docx>=0.8.11,<1.0.0  # For Word document processing
+# youtube-transcript-api>=0.6.0,<1.0.0  # For YouTube research
+# tweepy>=4.14.0,<5.0.0  # For Twitter integration
+
+# Development and Testing
+pytest>=7.0.0,<8.0.0
+pytest-asyncio>=0.21.0,<1.0.0
+black>=23.0.0,<24.0.0
+flake8>=6.0.0,<7.0.0
+
+# Production Deployment
+gunicorn>=21.0.0,<22.0.0
+uvicorn[standard]>=0.23.0,<1.0.0
+
+# Security and SSL
+certifi>=2023.7.22
+urllib3>=1.26.0,<3.0.0
