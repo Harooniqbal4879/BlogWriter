@@ -1,0 +1,11 @@
+/.env
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+# VS Code
+.vscode/
