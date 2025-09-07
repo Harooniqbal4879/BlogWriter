@@ -1,6 +1,8 @@
 import os
+os.environ["NGROK_PATH"] = r"C:\ngrok\ngrok.exe"  # Update this path if you installed ngrok elsewhere
 from dotenv import load_dotenv
 import streamlit as st
+from pyngrok import ngrok
 
 # If file is named content_orchestrator.py
 from content_orchestrator import ContentMarketingOrchestrator
@@ -32,33 +34,61 @@ st.title("🚀 AI Content Marketing Assistant")
 st.markdown("*Multi-Agent Content Creation System*")
 
 # Sidebar configuration
+ngrok_tunnel = None
+if st.sidebar.button("Start ngrok Tunnel for OAuth2 Redirect"):
+    ngrok_tunnel = ngrok.connect(8501, bind_tls=True)
+    st.sidebar.success(f"ngrok tunnel started: {ngrok_tunnel.public_url}")
+    st.sidebar.write(f"Use this URL as your LinkedIn Redirect URI.")
+
 with st.sidebar:
     st.header("Configuration")
-    
     # API Key input
-    openai_key = st.text_input(
-        "OpenAI API Key", 
-        type="password",
-        help="Required for content generation"
-    )
-    
-    serp_key = st.text_input(
-        "SERP API Key (Optional)", 
-        type="password",
-        help="For enhanced web research"
-    )
-    
-    # Model selection
-    model = st.selectbox(
-        "Model",
-        ["gpt-4", "gpt-3.5-turbo"],
-        help="Choose the AI model"
-    )
-    
-    # Advanced settings
+    openai_key = st.text_input("OpenAI API Key", type="password", help="Required for content generation")
+    serp_key = st.text_input("SERP API Key (Optional)", type="password", help="For enhanced web research")
+    model = st.selectbox("Model", ["gpt-4", "gpt-3.5-turbo"], help="Choose the AI model")
     with st.expander("Advanced Settings"):
         temperature = st.slider("Temperature", 0.0, 1.0, 0.7)
         max_tokens = st.slider("Max Tokens", 500, 3000, 2000)
+
+    st.header("LinkedIn Auto-Posting")
+    linkedin_client_id = st.text_input("LinkedIn Client ID")
+    linkedin_client_secret = st.text_input("LinkedIn Client Secret", type="password")
+    linkedin_redirect_uri = st.text_input("LinkedIn Redirect URI")
+    linkedin_auth_code = st.text_input("LinkedIn Authorization Code (after user authorization)")
+    linkedin_urn = st.text_input("Your LinkedIn URN (e.g., 123456789)")
+    linkedin_access_token = st.text_input("LinkedIn Access Token (fetched after authorization)", type="password")
+
+    # LinkedIn Posting Agent UI
+    from src.agents.linkedin_posting_agent import LinkedInPostingAgent
+    if st.button("Get LinkedIn Authorization URL"):
+        agent = LinkedInPostingAgent(linkedin_client_id, linkedin_client_secret, linkedin_redirect_uri)
+        st.write("Authorize your app here:", agent.get_authorization_url())
+    if st.button("Fetch LinkedIn Access Token"):
+        agent = LinkedInPostingAgent(linkedin_client_id, linkedin_client_secret, linkedin_redirect_uri)
+        try:
+            agent.fetch_access_token(linkedin_auth_code)
+            st.session_state['linkedin_access_token'] = agent.access_token
+            st.success("Access token fetched and stored in session.")
+        except Exception as e:
+            st.error(f"Failed to fetch access token: {e}")
+    if st.button("Post to LinkedIn"):
+        agent = LinkedInPostingAgent(linkedin_client_id, linkedin_client_secret, linkedin_redirect_uri)
+        agent.access_token = linkedin_access_token or st.session_state.get('linkedin_access_token')
+        # Use the latest generated LinkedIn post if available
+        post_text = ""
+        if 'conversation_history' in st.session_state and st.session_state.conversation_history:
+            for msg in reversed(st.session_state.conversation_history):
+                if isinstance(msg, dict) and 'content' in msg and 'LinkedIn Post' in msg['content']:
+                    post_text = msg['content']
+                    break
+        if not post_text:
+            post_text = st.text_area("LinkedIn Post Content", value="", help="Paste your LinkedIn post here.")
+        try:
+            result = agent.post_linkedin(post_text, linkedin_urn)
+            st.success("Posted to LinkedIn!")
+            st.write("Post result:", result)
+        except Exception as e:
+            st.error(f"Failed to post to LinkedIn: {e}")
     
 # Main interface
 if not openai_key:
